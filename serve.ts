@@ -25,7 +25,13 @@ const server = createServer((req, res) => {
   let rel = normalize(urlPath).replace(/^(\.\.[/\\])+/, '').replace(/^[/\\]/, '');
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   if (rel === 'index.html') rel = join('game', 'index.html');
-  const file = resolve(root, rel);
+  let file = resolve(root, rel);
+  // Game tinggal di game/: modul yang dimuat relatif dari halaman
+  // (mis. /src/main.js) dilayani dari sana bila tidak ada di root repo.
+  if ((!existsSync(file) || !statSync(file).isFile()) && !rel.startsWith('game/')) {
+    const underGame = resolve(root, 'game', rel);
+    if (existsSync(underGame) && statSync(underGame).isFile()) file = underGame;
+  }
   if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     res.end('tidak ditemukan\n');

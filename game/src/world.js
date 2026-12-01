@@ -350,10 +350,18 @@ export function handleActions(world, input, audio) {
     audio.setMuted(!audio.muted);
   }
   if (world.state === 'title') {
-    if (input.consume('start') || input.pointerHeld) startRun(world, audio);
+    if (input.consume('start')) startRun(world, audio);
     return;
   }
   if (world.state === 'playing') {
+    // Spasi juga terdaftar sebagai 'start': buang antrean itu selama main
+    // supaya game over nanti tidak langsung me-restart sendiri.
+    input.consume('start');
+    if (input.consume('restart')) {
+      input.clearPressed();
+      startRun(world, audio);
+      return;
+    }
     if (input.consume('pause')) {
       world.state = 'paused';
       input.clearPressed();
@@ -369,7 +377,7 @@ export function handleActions(world, input, audio) {
     return;
   }
   if (world.state === 'gameover') {
-    if (input.consume('start') || input.consume('restart') || input.pointerHeld) {
+    if (input.consume('start') || input.consume('restart')) {
       input.clearPressed();
       startRun(world, audio);
     }

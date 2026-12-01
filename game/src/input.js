@@ -69,6 +69,8 @@ export function createInput(canvas) {
   function onPointerDown(event) {
     onPointerMove(event);
     input.pointerHeld = true;
+    // Klik adalah aksi sekali-tekan seperti Enter: mulai / lanjut / ulang.
+    input.pressed.push('start');
   }
 
   function onPointerUp() {

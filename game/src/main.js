@@ -37,6 +37,9 @@ if (demo === 'wave3' || demo === 'gameover' || demo === 'boss') {
     world.wave = 5;
     dbg.setScore(4800);
     dbg.spawnWave('shard', 3);
+    dbg.spawnWave('boss', 1);
+    const boss = world.enemies.find((e) => e.kind === 'boss');
+    if (boss) boss.y = 130;
   } else if (demo === 'gameover') {
     dbg.setScore(2340);
     world.wave = 4;
